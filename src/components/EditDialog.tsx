@@ -20,6 +20,9 @@ type EditDialogProps = {
   icon?: ReactNode;
   tone?: ActionTone;
   triggerText?: string;
+  /** Opens the dialog on mount, and again whenever it turns true. */
+  defaultOpen?: boolean;
+  onClose?: () => void;
   children: (close: () => void) => ReactNode;
 };
 
@@ -29,12 +32,24 @@ export function EditDialog({
   icon = <Pencil />,
   tone = "edit",
   triggerText,
+  defaultOpen = false,
+  onClose,
   children,
 }: EditDialogProps) {
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(defaultOpen);
+  const [wasDefaultOpen, setWasDefaultOpen] = useState(defaultOpen);
+  if (defaultOpen !== wasDefaultOpen) {
+    setWasDefaultOpen(defaultOpen);
+    if (defaultOpen) setIsOpen(true);
+  }
+
+  const changeOpen = (next: boolean) => {
+    setIsOpen(next);
+    if (!next) onClose?.();
+  };
 
   return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+    <Dialog open={isOpen} onOpenChange={changeOpen}>
       {triggerText ? (
         <DialogTrigger
           render={
@@ -71,7 +86,7 @@ export function EditDialog({
         <DialogHeader className="border-primary mb-4 border-b-4 pb-2.5 text-center">
           <DialogTitle className="text-lg font-bold">{title}</DialogTitle>
         </DialogHeader>
-        {children(() => setIsOpen(false))}
+        {children(() => changeOpen(false))}
       </DialogContent>
     </Dialog>
   );

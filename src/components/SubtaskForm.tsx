@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useActionState, useId, useRef } from "react";
 
 import { addSubtask, editSubtask } from "@/actions/tasks";
@@ -19,10 +20,12 @@ import { useFormToast } from "@/hooks/use-form-toast";
 type SubtaskFormProps = {
   subtask?: { id: string; name: string };
   onSaved?: () => void;
+  savedHref?: string;
 };
 
-export function SubtaskForm({ subtask, onSaved }: SubtaskFormProps) {
+export function SubtaskForm({ subtask, onSaved, savedHref }: SubtaskFormProps) {
   const formId = useId();
+  const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const [state, action, pending] = useActionState(
     subtask ? editSubtask : addSubtask,
@@ -34,6 +37,7 @@ export function SubtaskForm({ subtask, onSaved }: SubtaskFormProps) {
     onSuccess: () => {
       if (!subtask) formRef.current?.reset();
       onSaved?.();
+      if (savedHref) router.replace(savedHref);
     },
   });
 

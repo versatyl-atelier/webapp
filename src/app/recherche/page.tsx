@@ -1,9 +1,5 @@
-import { SEARCH_COMING_SOON } from "@/constants/tools";
+import { SearchView, type SearchPageProps } from "@/components/SearchView";
 
-export default function SearchPage() {
-  return (
-    <main className="mt-2 flex flex-col items-center justify-center px-4">
-      <p>{SEARCH_COMING_SOON}</p>
-    </main>
-  );
+export default function SearchPage({ searchParams }: SearchPageProps) {
+  return <SearchView searchParams={searchParams} />;
 }

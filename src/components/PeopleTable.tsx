@@ -1,4 +1,5 @@
 import { Archive, KeyRound } from "lucide-react";
+import Link from "next/link";
 
 import { archiveEmployee } from "@/actions/accounts";
 import { DisabledAction } from "@/components/ActionTooltip";
@@ -7,6 +8,7 @@ import { CreateAccountDialog } from "@/components/CreateAccountDialog";
 import { EditPersonDialog } from "@/components/EditPersonDialog";
 import { ResetPasswordDialog } from "@/components/ResetPasswordDialog";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   ACCESS_ACTIVE_LABEL,
   ACCESS_COLUMN_LABEL,
@@ -18,9 +20,11 @@ import {
   ARCHIVE_LABEL,
   ARCHIVE_NO_EMPLOYEE_REASON,
   ARCHIVE_SELF_REASON,
+  CREATE_ACCOUNT_LABEL,
   EMAIL_COLUMN_LABEL,
   NAME_COLUMN_LABEL,
   NO_PEOPLE_LABEL,
+  NEW_ACCOUNT_PATH,
   NO_VALUE_LABEL,
   RESET_PASSWORD_LABEL,
   RESET_PASSWORD_SELF_REASON,
@@ -33,7 +37,6 @@ import type { AccountAccess, Person } from "@/lib/accounts";
 type PeopleTableProps = {
   people: Person[];
   statuts: { id: string; description: string }[];
-  employeesWithoutAccount: { id: number; name: string }[];
   currentUserId: string;
 };
 
@@ -55,7 +58,6 @@ const CELL_CLASS = "px-2 py-1";
 export function PeopleTable({
   people,
   statuts,
-  employeesWithoutAccount,
   currentUserId,
 }: PeopleTableProps) {
   return (
@@ -172,7 +174,14 @@ export function PeopleTable({
         </div>
       )}
       <div className="mt-2 border-t-2 pt-2">
-        <CreateAccountDialog employees={employeesWithoutAccount} />
+        <Button
+          render={<Link href={NEW_ACCOUNT_PATH} />}
+          nativeButton={false}
+          size="sm"
+          className="rounded-sm text-xs font-semibold uppercase"
+        >
+          {CREATE_ACCOUNT_LABEL}
+        </Button>
       </div>
     </section>
   );

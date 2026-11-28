@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useActionState, useId, useRef, useState } from "react";
 
 import { addJobine, editJobine } from "@/actions/jobines";
@@ -35,10 +36,12 @@ const LABEL_CLASS = "mb-1 block text-xs font-semibold uppercase";
 type JobineFormProps = {
   jobine?: Pick<JobineRecord, "id" | "name" | "description" | "color">;
   onSaved?: () => void;
+  savedHref?: string;
 };
 
-export function JobineForm({ jobine, onSaved }: JobineFormProps) {
+export function JobineForm({ jobine, onSaved, savedHref }: JobineFormProps) {
   const formId = useId();
+  const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const initialColor = jobine?.color ?? DEFAULT_JOBINE_COLOR;
   const [color, setColor] = useState(initialColor);
@@ -55,6 +58,7 @@ export function JobineForm({ jobine, onSaved }: JobineFormProps) {
         setColor(initialColor);
       }
       onSaved?.();
+      if (savedHref) router.replace(savedHref);
     },
   });
 

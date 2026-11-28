@@ -3,7 +3,6 @@ import { SortOrder } from "@/generated/prisma/internal/prismaNamespace";
 import {
   StatutStagePermissionFindManyArgs,
   ProjectFindManyArgs,
-  ProjectWhereInput,
 } from "@/generated/prisma/models";
 import { Effect, Schema } from "effect";
 import { assertEmployeeAccess, getActiveSession } from "@/effects/auth";
@@ -19,6 +18,7 @@ import {
   RECENT_SUGGESTION_ROWS,
 } from "@/constants/projects";
 import { toDbDate, type DateKey } from "@/lib/calendar";
+import { projectAccessWhere, type ProjectAccess } from "@/lib/permissions";
 import {
   buildSuggestions,
   isEmptyContact,
@@ -26,7 +26,7 @@ import {
   phaseName,
   type ProjectFiche,
 } from "@/lib/projects";
-import { Forbidden } from "@/schemas/auth.schemas";
+import { Forbidden, type AppSession } from "@/schemas/auth.schemas";
 import {
   ContactIdSchema,
   PhaseIdSchema,
@@ -106,17 +106,24 @@ export const getAllProjectsEffect = Effect.fn("getAllProjects")(function* (
   return yield* prisma.project.findMany(args);
 });
 
+export const getProjectAccess = Effect.fn("getProjectAccess")(function* (
+  prisma: PrismaService,
+  session: Pick<AppSession, "role" | "employeeId">,
+) {
+  if (session.role === Role.manager) {
+    return { isAll: true } satisfies ProjectAccess;
+  }
+  if (session.employeeId === null) {
+    return null;
+  }
+  const stages = yield* getAllowedStages(prisma, session.employeeId);
+  return { isAll: false, stages } satisfies ProjectAccess;
+});
+
 export const accessibleProjectsWhere = Effect.fn("accessibleProjectsWhere")(
   function* (prisma: PrismaService) {
     const session = yield* getActiveSession();
-    if (session.role === Role.manager) {
-      return {} satisfies ProjectWhereInput;
-    }
-    if (session.employeeId === null) {
-      return null;
-    }
-    const allowedStages = yield* getAllowedStages(prisma, session.employeeId);
-    return { stage: { in: allowedStages } } satisfies ProjectWhereInput;
+    return projectAccessWhere(yield* getProjectAccess(prisma, session));
   },
 );
 

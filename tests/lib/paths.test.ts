@@ -10,7 +10,14 @@ import {
   isProtectedPath,
   loginPath,
   projectPath,
+  accountPath,
+  firstParam,
+  searchApiPath,
+  searchPath,
+  subtaskPath,
+  taskPath,
 } from "@/lib/paths";
+import { SearchKind } from "@/generated/prisma/enums";
 
 describe("loginPath", () => {
   it("has no query string without a redirect", () => {
@@ -106,5 +113,39 @@ describe("activeToolHref", () => {
 
   it("matches nothing outside the tools", () => {
     expect(activeToolHref("/")).toBeUndefined();
+  });
+});
+
+describe("searchPath", () => {
+  it("has no query string for an empty search", () => {
+    expect(searchPath("")).toBe("/recherche");
+  });
+
+  it("encodes the query and the scope", () => {
+    expect(searchPath("saxby cuisine", SearchKind.projet)).toBe(
+      "/recherche?q=saxby+cuisine&scope=projet",
+    );
+  });
+});
+
+describe("searchApiPath", () => {
+  it("keeps the query as typed, trailing space included", () => {
+    expect(searchApiPath("l'île ")).toBe("/api/search?q=l%27%C3%AEle+");
+  });
+});
+
+describe("deep links", () => {
+  it("opens an account, a task or a subtask in its list page", () => {
+    expect(accountPath("abc")).toBe("/gestionnaire?compte=abc");
+    expect(taskPath(3)).toBe("/punch/taches?tache=3");
+    expect(subtaskPath("s 1")).toBe("/punch/taches?sous-tache=s+1");
+  });
+});
+
+describe("firstParam", () => {
+  it("takes the first of repeated values", () => {
+    expect(firstParam(["a", "b"])).toBe("a");
+    expect(firstParam("a")).toBe("a");
+    expect(firstParam(undefined)).toBeUndefined();
   });
 });

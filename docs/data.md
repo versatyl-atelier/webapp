@@ -1,6 +1,6 @@
 # Data
 
-See @/prisma/schema.prisma
+Schema: [`prisma/schema.prisma`](../prisma/schema.prisma)
 
 ## Databases
 
@@ -18,3 +18,11 @@ See @/prisma/schema.prisma
   - Kept from the target: passwords (matched by e-mail, others get the target's `CREATE_USERS_PASSWORD`) and `trelloWebhooks`, since only prod receives Trello webhooks
   - `--with-passwords` copies the source's passwords instead (e.g. `npm run db:prod-to-dev -- --with-passwords`)
   - Not copied: sessions (everyone on the target is signed out) and verification tokens
+  - Search index: rebuilt from the copied data
+
+## Hand-written SQL
+
+What `schema.prisma` can't express (text search configurations, functions, triggers) lives in idempotent files in [`prisma/handwritten/`](../prisma/handwritten).
+
+- A migration that changes one of these files includes the whole file
+- Never regenerate the migrations from scratch: that SQL would be lost

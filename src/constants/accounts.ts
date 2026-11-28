@@ -1,3 +1,5 @@
+import { MANAGER_PATH } from "@/constants/auth";
+
 export const TEMPORARY_PASSWORD_LENGTH = 12;
 export const TEMPORARY_PASSWORD_ALPHABET =
   "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
@@ -26,6 +28,9 @@ export const ACCESS_ACTIVE_LABEL = "Actif";
 export const CREATE_ACCOUNT_LABEL = "Créer un compte";
 export const ADD_ACCOUNT_LABEL = "Ajouter un compte à";
 export const CREATE_ACCOUNT_TITLE = "Créer un compte";
+export const NEW_ACCOUNT_LABEL = "Nouveau compte";
+export const NEW_ACCOUNT_PATH = `${MANAGER_PATH}/nouveau-compte`;
+export const ACCOUNT_PARAM = "compte";
 export const CREATE_ACCOUNT_SUBMIT_LABEL = "Créer le compte";
 export const EMAIL_LABEL = "Courriel";
 export const ROLE_LABEL = "Rôle";

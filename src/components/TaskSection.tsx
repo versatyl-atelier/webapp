@@ -1,31 +1,79 @@
-import { Trash2 } from "lucide-react";
+import { ArchiveRestore, Trash2 } from "lucide-react";
+import type { ReactNode } from "react";
 
-import { deleteTask } from "@/actions/tasks";
+import { deleteTask, restoreTask } from "@/actions/tasks";
+import { ActionButton } from "@/components/ActionButton";
 import { DisabledAction } from "@/components/ActionTooltip";
 import { ConfirmDeleteButton } from "@/components/ConfirmDeleteButton";
 import { EditTaskDialog } from "@/components/EditTaskDialog";
-import { TaskForm } from "@/components/TaskForm";
+import { RESTORE_LABEL } from "@/constants/jobines";
 import {
   DELETE_LABEL,
   LUNCH_TASK_DELETE_REASON,
   LUNCH_TASK_NAME,
-  NO_TASKS_LABEL,
-  TASKS_SECTION_TITLE,
 } from "@/constants/tasks";
 import { projectColorStyle } from "@/lib/projects";
 
-type TaskSectionProps = {
-  tasks: { id: number; name: string; color: string }[];
+type TaskRecord = {
+  id: number;
+  name: string;
+  color: string;
+  isDeleted: boolean;
 };
 
-export function TaskSection({ tasks }: TaskSectionProps) {
+type TaskSectionProps = {
+  title: string;
+  tasks: TaskRecord[];
+  emptyLabel: string;
+  children?: ReactNode;
+};
+
+function TaskActions({ task }: { task: TaskRecord }) {
+  const fields = { taskId: String(task.id) };
+  if (task.isDeleted) {
+    return (
+      <ActionButton
+        action={restoreTask}
+        fields={fields}
+        label={`${RESTORE_LABEL} ${task.name}`}
+        icon={<ArchiveRestore />}
+        tone="create"
+      />
+    );
+  }
+  if (task.name === LUNCH_TASK_NAME) {
+    return (
+      <DisabledAction
+        label={`${DELETE_LABEL} ${task.name}`}
+        reason={LUNCH_TASK_DELETE_REASON}
+        icon={<Trash2 />}
+        tone="destructive"
+      />
+    );
+  }
+  return (
+    <ConfirmDeleteButton
+      action={deleteTask}
+      fields={fields}
+      title={`${DELETE_LABEL} « ${task.name} » ?`}
+      label={`${DELETE_LABEL} ${task.name}`}
+    />
+  );
+}
+
+export function TaskSection({
+  title,
+  tasks,
+  emptyLabel,
+  children,
+}: TaskSectionProps) {
   return (
     <section className="bg-card rounded-lg border-2 p-2">
       <h2 className="border-primary mb-2 border-b-2 pb-1 text-center text-xs font-bold">
-        {TASKS_SECTION_TITLE}
+        {title}
       </h2>
       {tasks.length === 0 ? (
-        <p className="text-muted-foreground text-sm">{NO_TASKS_LABEL}</p>
+        <p className="text-muted-foreground text-sm">{emptyLabel}</p>
       ) : (
         <ul>
           {tasks.map((task) => (
@@ -42,28 +90,12 @@ export function TaskSection({ tasks }: TaskSectionProps) {
                 {task.name}
               </span>
               <EditTaskDialog task={task} />
-              {task.name === LUNCH_TASK_NAME ? (
-                <DisabledAction
-                  label={`${DELETE_LABEL} ${task.name}`}
-                  reason={LUNCH_TASK_DELETE_REASON}
-                  icon={<Trash2 />}
-                  tone="destructive"
-                />
-              ) : (
-                <ConfirmDeleteButton
-                  action={deleteTask}
-                  fields={{ taskId: String(task.id) }}
-                  title={`${DELETE_LABEL} « ${task.name} » ?`}
-                  label={`${DELETE_LABEL} ${task.name}`}
-                />
-              )}
+              <TaskActions task={task} />
             </li>
           ))}
         </ul>
       )}
-      <div className="mt-2 border-t-2 pt-2">
-        <TaskForm />
-      </div>
+      {children && <div className="mt-2 border-t-2 pt-2">{children}</div>}
     </section>
   );
 }

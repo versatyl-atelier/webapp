@@ -5,10 +5,12 @@ import {
   SubtaskFindFirstArgs,
   SubtaskFindManyArgs,
   SubtaskUpdateArgs,
+  SubtaskWhereInput,
   TaskCreateArgs,
   TaskFindFirstArgs,
   TaskFindManyArgs,
   TaskUpdateArgs,
+  TaskWhereInput,
   TimeEntryUpdateManyArgs,
 } from "@/generated/prisma/models";
 import { Effect } from "effect";
@@ -20,10 +22,12 @@ import {
   SUBTASK_ADDED_MESSAGE,
   SUBTASK_DELETED_MESSAGE,
   SUBTASK_NOT_FOUND_MESSAGE,
+  SUBTASK_RESTORED_MESSAGE,
   SUBTASK_SAVED_MESSAGE,
   TASK_ADDED_MESSAGE,
   TASK_DELETED_MESSAGE,
   TASK_NOT_FOUND_MESSAGE,
+  TASK_RESTORED_MESSAGE,
   TASK_SAVED_MESSAGE,
 } from "@/constants/tasks";
 import type {
@@ -33,53 +37,67 @@ import type {
   DeleteTaskFormData,
   EditSubtaskFormData,
   EditTaskFormData,
+  RestoreSubtaskFormData,
+  RestoreTaskFormData,
   SubtaskFormState,
   TaskFormState,
 } from "@/schemas/tasks.schemas";
 
+const findTasks = Effect.fn("findTasks")(function* (
+  prisma: PrismaService,
+  where: TaskWhereInput,
+) {
+  const args: TaskFindManyArgs = { where, orderBy: { name: SortOrder.asc } };
+  return yield* prisma.task.findMany(args);
+});
+
+const findSubtasks = Effect.fn("findSubtasks")(function* (
+  prisma: PrismaService,
+  where: SubtaskWhereInput,
+) {
+  const args: SubtaskFindManyArgs = { where, orderBy: { id: SortOrder.asc } };
+  return yield* prisma.subtask.findMany(args);
+});
+
 export const getTasksEffect = Effect.fn("getTasks")(function* (
   prisma: PrismaService,
 ) {
-  const args: TaskFindManyArgs = {
-    where: {
-      isDeleted: false,
-    },
-    orderBy: {
-      name: SortOrder.asc,
-    },
-  };
-  return yield* prisma.task.findMany(args);
+  return yield* findTasks(prisma, { isDeleted: false });
+});
+
+export const getAllTasksEffect = Effect.fn("getAllTasks")(function* (
+  prisma: PrismaService,
+) {
+  return yield* findTasks(prisma, {});
 });
 
 export const getSubtasksEffect = Effect.fn("getSubtasks")(function* (
   prisma: PrismaService,
 ) {
-  const args: SubtaskFindManyArgs = {
-    where: {
-      isDeleted: false,
-    },
-    orderBy: {
-      id: SortOrder.asc,
-    },
-  };
-  return yield* prisma.subtask.findMany(args);
+  return yield* findSubtasks(prisma, { isDeleted: false });
+});
+
+export const getAllSubtasksEffect = Effect.fn("getAllSubtasks")(function* (
+  prisma: PrismaService,
+) {
+  return yield* findSubtasks(prisma, {});
 });
 
 const findTask = Effect.fn("findTask")(function* (
   prisma: PrismaService,
   taskId: number,
+  where: TaskWhereInput = {},
 ) {
-  const args: TaskFindFirstArgs = { where: { id: taskId, isDeleted: false } };
+  const args: TaskFindFirstArgs = { where: { ...where, id: taskId } };
   return yield* prisma.task.findFirst(args);
 });
 
 const findSubtask = Effect.fn("findSubtask")(function* (
   prisma: PrismaService,
   subtaskId: string,
+  where: SubtaskWhereInput = {},
 ) {
-  const args: SubtaskFindFirstArgs = {
-    where: { id: subtaskId, isDeleted: false },
-  };
+  const args: SubtaskFindFirstArgs = { where: { ...where, id: subtaskId } };
   return yield* prisma.subtask.findFirst(args);
 });
 
@@ -117,7 +135,7 @@ export const deleteTaskEffect = Effect.fn("deleteTask")(function* (
   { taskId }: DeleteTaskFormData,
 ) {
   yield* Effect.annotateLogsScoped({ taskId });
-  const task = yield* findTask(prisma, taskId);
+  const task = yield* findTask(prisma, taskId, { isDeleted: false });
   if (!task) {
     return { errors: { taskId: [TASK_NOT_FOUND_MESSAGE] } };
   }
@@ -130,6 +148,24 @@ export const deleteTaskEffect = Effect.fn("deleteTask")(function* (
   };
   yield* prisma.task.update(args);
   return { message: TASK_DELETED_MESSAGE };
+});
+
+export const restoreTaskEffect = Effect.fn("restoreTask")(function* (
+  prisma: PrismaService,
+  _formState: TaskFormState,
+  { taskId }: RestoreTaskFormData,
+) {
+  yield* Effect.annotateLogsScoped({ taskId });
+  const task = yield* findTask(prisma, taskId, { isDeleted: true });
+  if (!task) {
+    return { errors: { taskId: [TASK_NOT_FOUND_MESSAGE] } };
+  }
+  const args: TaskUpdateArgs = {
+    where: { id: taskId },
+    data: { isDeleted: false, deletedAt: null },
+  };
+  yield* prisma.task.update(args);
+  return { message: TASK_RESTORED_MESSAGE };
 });
 
 export const addSubtaskEffect = Effect.fn("addSubtask")(function* (
@@ -166,7 +202,7 @@ export const deleteSubtaskEffect = Effect.fn("deleteSubtask")(function* (
   if (id === DEFAULT_SUBTASK_ID) {
     return { errors: { id: [DEFAULT_SUBTASK_PROTECTED_MESSAGE] } };
   }
-  const subtask = yield* findSubtask(prisma, id);
+  const subtask = yield* findSubtask(prisma, id, { isDeleted: false });
   if (!subtask) {
     return { errors: { id: [SUBTASK_NOT_FOUND_MESSAGE] } };
   }
@@ -185,4 +221,22 @@ export const deleteSubtaskEffect = Effect.fn("deleteSubtask")(function* (
     }),
   );
   return { message: SUBTASK_DELETED_MESSAGE };
+});
+
+export const restoreSubtaskEffect = Effect.fn("restoreSubtask")(function* (
+  prisma: PrismaService,
+  _formState: SubtaskFormState,
+  { id }: RestoreSubtaskFormData,
+) {
+  yield* Effect.annotateLogsScoped({ subtaskId: id });
+  const subtask = yield* findSubtask(prisma, id, { isDeleted: true });
+  if (!subtask) {
+    return { errors: { id: [SUBTASK_NOT_FOUND_MESSAGE] } };
+  }
+  const args: SubtaskUpdateArgs = {
+    where: { id },
+    data: { isDeleted: false, deletedAt: null },
+  };
+  yield* prisma.subtask.update(args);
+  return { message: SUBTASK_RESTORED_MESSAGE };
 });

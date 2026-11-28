@@ -17,6 +17,7 @@ export const MIN_PASSWORD_LENGTH = 8;
 
 export const LOGIN_PATH = "/login";
 export const CHANGE_PASSWORD_PATH = "/change-password";
+export const CHANGE_PASSWORD_LABEL = "Changer le mot de passe";
 export const MANAGER_PATH = "/gestionnaire";
 export const REDIRECT_TO_PARAM = "redirectTo";
 export const EMAIL_PARAM = "email";
