@@ -2,7 +2,12 @@
 
 import { EditDialog } from "@/components/EditDialog";
 import { PersonForm } from "@/components/PersonForm";
-import { EDIT_PERSON_LABEL, EDIT_PERSON_TITLE } from "@/constants/accounts";
+import {
+  ACCOUNT_PARAM,
+  EDIT_PERSON_LABEL,
+  EDIT_PERSON_TITLE,
+} from "@/constants/accounts";
+import { useLinkParam } from "@/hooks/use-link-param";
 import type { Person } from "@/lib/accounts";
 
 type EditPersonDialogProps = {
@@ -16,10 +21,13 @@ export function EditPersonDialog({
   statuts,
   isCurrentUser,
 }: EditPersonDialogProps) {
+  const { isLinked, unlink } = useLinkParam(ACCOUNT_PARAM, person.userId);
   return (
     <EditDialog
       title={`${EDIT_PERSON_TITLE} ${person.name}`}
       label={`${EDIT_PERSON_LABEL} ${person.name}`}
+      defaultOpen={isLinked}
+      onClose={isLinked ? unlink : undefined}
     >
       {(close) => (
         <PersonForm

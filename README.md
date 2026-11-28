@@ -49,4 +49,5 @@ Read the ones that apply before changing code:
 | [Workflow](docs/workflow.md)       | commit, push or open a PR, versioning                                       |
 | [Screenshots](docs/screenshots.md) | check how a page looks at phone and desktop widths                          |
 | [Dropbox](docs/dropbox.md)         | touch project folders or files                                              |
+| [Search](docs/search.md)           | make something searchable or change the search palette                      |
 | [Trello](docs/trello.md)           | touch Trello cards, lists or webhooks                                       |

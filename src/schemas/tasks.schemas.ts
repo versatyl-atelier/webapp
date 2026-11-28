@@ -42,6 +42,8 @@ export const DeleteTaskFormSchema = Schema.Struct({
   taskId: TaskIdSchema,
 });
 
+export const RestoreTaskFormSchema = DeleteTaskFormSchema;
+
 export const AddSubtaskFormSchema = Schema.Struct({
   name: SubtaskNameSchema,
 });
@@ -55,12 +57,16 @@ export const DeleteSubtaskFormSchema = Schema.Struct({
   id: Schema.String,
 });
 
+export const RestoreSubtaskFormSchema = DeleteSubtaskFormSchema;
+
 export type AddTaskFormData = typeof AddTaskFormSchema.Type;
 export type EditTaskFormData = typeof EditTaskFormSchema.Type;
 export type DeleteTaskFormData = typeof DeleteTaskFormSchema.Type;
 export type AddSubtaskFormData = typeof AddSubtaskFormSchema.Type;
 export type EditSubtaskFormData = typeof EditSubtaskFormSchema.Type;
 export type DeleteSubtaskFormData = typeof DeleteSubtaskFormSchema.Type;
+export type RestoreTaskFormData = typeof RestoreTaskFormSchema.Type;
+export type RestoreSubtaskFormData = typeof RestoreSubtaskFormSchema.Type;
 
 export type TaskFormErrors = {
   taskId?: string[];

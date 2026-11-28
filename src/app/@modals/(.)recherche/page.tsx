@@ -1,11 +1,5 @@
-import { Modal } from "@/components/Modal";
-import SearchPage from "@/app/recherche/page";
-import { SEARCH_PATH } from "@/constants/tools";
+import { SearchView, type SearchPageProps } from "@/components/SearchView";
 
-export default function ModalSearch() {
-  return (
-    <Modal path={SEARCH_PATH}>
-      <SearchPage />
-    </Modal>
-  );
+export default function ModalSearch({ searchParams }: SearchPageProps) {
+  return <SearchView searchParams={searchParams} isModal />;
 }

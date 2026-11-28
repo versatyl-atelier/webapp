@@ -25,6 +25,7 @@ export const JOBINE_DESCRIPTION_LABEL = "Description";
 export const JOBINE_DESCRIPTION_PLACEHOLDER = "Détails, client, adresse…";
 export const JOBINE_COLOR_LABEL = "Couleur";
 export const EDIT_JOBINE_TITLE = "Modifier la jobine";
+export const NEW_JOBINE_LABEL = "Nouvelle jobine";
 export const RESTORE_LABEL = "Restaurer";
 export const ARCHIVE_JOBINE_DESCRIPTION =
   "Elle n'apparaîtra plus dans le punch. Les heures déjà pointées sont conservées.";

@@ -10,6 +10,10 @@ export function SearchShortcut() {
   const pathname = usePathname();
 
   useEffect(() => {
+    router.prefetch(SEARCH_PATH);
+  }, [router]);
+
+  useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       const isShortcut =
         (event.ctrlKey || event.metaKey) &&

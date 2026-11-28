@@ -16,6 +16,7 @@ import {
   toDateKey,
   type DateKey,
 } from "@/lib/calendar";
+import { firstParam } from "@/lib/paths";
 
 const MS_PER_HOUR = 60 * 60 * 1000;
 const MS_PER_DAY = 24 * MS_PER_HOUR;
@@ -72,7 +73,7 @@ export type TimesheetRow = {
 export function parsePeriod(
   value: string | string[] | undefined,
 ): TimesheetPeriod {
-  const candidate = Array.isArray(value) ? value[0] : value;
+  const candidate = firstParam(value);
   return (
     TIMESHEET_PERIODS.find((period) => period === candidate) ??
     DEFAULT_TIMESHEET_PERIOD

@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useActionState, useId } from "react";
 
 import { createUser } from "@/actions/auth";
@@ -39,15 +40,22 @@ const SELECT_CLASS = "w-full rounded border-2 text-xs";
 type CreateAccountFormProps = {
   employees?: { id: number; name: string }[];
   employee?: { id: number; name: string };
-  onDone: () => void;
+  onDone?: () => void;
+  doneHref?: string;
 };
 
 export function CreateAccountForm({
   employees = [],
   employee,
   onDone,
+  doneHref,
 }: CreateAccountFormProps) {
   const formId = useId();
+  const router = useRouter();
+  const done = () => {
+    onDone?.();
+    if (doneHref) router.replace(doneHref);
+  };
   const [state, action, pending] = useActionState(createUser, undefined);
   const roles = employee ? assignableRoles(true) : Object.values(Role);
   const employeeItems = [
@@ -61,7 +69,7 @@ export function CreateAccountForm({
     return (
       <TemporaryPasswordNotice
         password={state.temporaryPassword}
-        onDone={onDone}
+        onDone={done}
       />
     );
   }

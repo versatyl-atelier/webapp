@@ -3,8 +3,24 @@ import { defaultStatements } from "better-auth/plugins/admin/access";
 import { Schema } from "effect";
 
 import { ALL_EMPLOYEES_ACCESS_ROLES, ROLE_RANK } from "@/constants/auth";
-import { Role } from "@/generated/prisma/enums";
+import { Role, type ProjectStage } from "@/generated/prisma/enums";
+import type {
+  EmployeeWhereInput,
+  ProjectWhereInput,
+} from "@/generated/prisma/models";
 import type { AppSession } from "@/schemas/auth.schemas";
+
+export type ProjectAccess =
+  { isAll: true } | { isAll: false; stages: readonly ProjectStage[] };
+
+export function projectAccessWhere(
+  access: ProjectAccess | null,
+): ProjectWhereInput | null {
+  if (!access) {
+    return null;
+  }
+  return access.isAll ? {} : { stage: { in: [...access.stages] } };
+}
 
 export const ac = createAccessControl(defaultStatements);
 
@@ -40,6 +56,15 @@ export function canAccessEmployee(
     return true;
   }
   return employeeId !== null && session.employeeId === employeeId;
+}
+
+export function employeeAccessWhere(
+  session: Pick<AppSession, "role" | "employeeId">,
+): EmployeeWhereInput | null {
+  if (ALL_EMPLOYEES_ACCESS_ROLES.includes(session.role)) {
+    return {};
+  }
+  return session.employeeId === null ? null : { id: session.employeeId };
 }
 
 type SessionUser = {

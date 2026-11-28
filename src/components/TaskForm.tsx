@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useActionState, useId, useRef } from "react";
 
 import { addTask, editTask } from "@/actions/tasks";
@@ -22,10 +23,12 @@ import { useFormToast } from "@/hooks/use-form-toast";
 type TaskFormProps = {
   task?: { id: number; name: string; color: string };
   onSaved?: () => void;
+  savedHref?: string;
 };
 
-export function TaskForm({ task, onSaved }: TaskFormProps) {
+export function TaskForm({ task, onSaved, savedHref }: TaskFormProps) {
   const formId = useId();
+  const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const [state, action, pending] = useActionState(
     task ? editTask : addTask,
@@ -37,6 +40,7 @@ export function TaskForm({ task, onSaved }: TaskFormProps) {
     onSuccess: () => {
       if (!task) formRef.current?.reset();
       onSaved?.();
+      if (savedHref) router.replace(savedHref);
     },
   });
 

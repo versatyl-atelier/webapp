@@ -82,10 +82,50 @@ function AutocompleteItem({
   );
 }
 
+function AutocompleteGroup({
+  className,
+  ...props
+}: AutocompletePrimitive.Group.Props) {
+  return (
+    <AutocompletePrimitive.Group
+      data-slot="autocomplete-group"
+      className={cn(className)}
+      {...props}
+    />
+  );
+}
+
+function AutocompleteLabel({
+  className,
+  ...props
+}: AutocompletePrimitive.GroupLabel.Props) {
+  return (
+    <AutocompletePrimitive.GroupLabel
+      data-slot="autocomplete-label"
+      className={cn("text-muted-foreground px-2 py-1.5 text-xs", className)}
+      {...props}
+    />
+  );
+}
+
+function AutocompleteCollection({
+  ...props
+}: AutocompletePrimitive.Collection.Props) {
+  return (
+    <AutocompletePrimitive.Collection
+      data-slot="autocomplete-collection"
+      {...props}
+    />
+  );
+}
+
 export {
   Autocomplete,
+  AutocompleteCollection,
   AutocompleteContent,
+  AutocompleteGroup,
   AutocompleteInput,
   AutocompleteItem,
+  AutocompleteLabel,
   AutocompleteList,
 };

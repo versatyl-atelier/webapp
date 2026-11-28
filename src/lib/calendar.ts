@@ -31,6 +31,7 @@ import {
   LIGHT_EVENT_TEXT_CLASS,
 } from "@/constants/lanceurCalendar";
 import { isLightColor } from "@/lib/color";
+import { firstParam } from "@/lib/paths";
 import { cn } from "@/lib/utils";
 import {
   CalendarEventType,
@@ -186,10 +187,6 @@ export function isWeekend(date: DateKey): boolean {
 
 export function mondayOf(date: DateKey): DateKey {
   return addDays(date, -((weekdayOf(date) + 6) % DAYS_PER_WEEK));
-}
-
-function firstParam(value: string | string[] | undefined): string | undefined {
-  return Array.isArray(value) ? value[0] : value;
 }
 
 export function parseWeekParam(

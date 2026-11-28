@@ -1,10 +1,12 @@
 import type { ExternalToast } from "sonner";
 
+import { PROJECTS_PATH } from "@/constants/tools";
 import { ProjectStage } from "@/generated/prisma/enums";
 
 export const PROJECT_TITLE_PLACEHOLDER = "Nom du projet (nom du client)";
 export const PROJECT_TITLE_LABEL = "Nom du projet";
 export const NEW_PROJECT_LABEL = "Nouveau projet";
+export const NEW_PROJECT_PATH = `${PROJECTS_PATH}/nouveau`;
 export const CREATE_PROJECT_LABEL = "Créer le projet";
 export const NEW_PROJECT_DIALOG_DESCRIPTION =
   "Le dossier Dropbox du projet est créé en même temps.";

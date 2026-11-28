@@ -44,7 +44,10 @@ const COMPOSE_SERVICE = "postgres";
 const SCHEMA = "public";
 const ACCOUNTS_TABLE = "accounts";
 const TARGET_OWNED_TABLES = ["trelloWebhooks"];
+const SEARCH_TABLES = ["searchDocuments", "searchWords"];
+const REBUILD_SEARCH_FUNCTION = "rebuild_search_documents";
 const TABLES_WITHOUT_DATA = [
+  ...SEARCH_TABLES,
   "sessions",
   "verifications",
   ACCOUNTS_TABLE,
@@ -77,6 +80,8 @@ const MIGRATIONS_QUERY = `
   FROM ${SCHEMA}._prisma_migrations
   WHERE rolled_back_at IS NULL
   ORDER BY migration_name`;
+const EXTENSIONS_QUERY = `
+  SELECT extname FROM pg_extension WHERE extname <> 'plpgsql' ORDER BY extname`;
 const ACCOUNT_COLUMNS_QUERY = `
   SELECT column_name FROM information_schema.columns
   WHERE table_schema = $1 AND table_name = $2
@@ -111,6 +116,17 @@ UPDATE ${SCHEMA}.accounts SET password = target_passwords.password
   WHERE accounts."userId" = users.id
     AND users.email = target_passwords.email
     AND accounts."providerId" = '${CREDENTIAL_PROVIDER_ID}';
+`;
+
+const REBUILD_SEARCH_SQL = `
+RESET search_path;
+DO $$
+BEGIN
+  IF to_regproc('${SCHEMA}.${REBUILD_SEARCH_FUNCTION}') IS NOT NULL THEN
+    PERFORM ${SCHEMA}.${REBUILD_SEARCH_FUNCTION}();
+  END IF;
+END
+$$;
 `;
 
 const FALLBACK_PASSWORDS_SQL = `
@@ -159,6 +175,7 @@ type SourceState = ServerState & {
   migrations: Migration[];
   accountColumns: string[];
   accountRows: (string | null)[][];
+  extensions: string[];
 };
 
 type PgCommand = {
@@ -387,11 +404,15 @@ function readSource(source: Database, withPasswords: boolean) {
       text: `SELECT ${selectList} FROM ${SCHEMA}.${ACCOUNTS_TABLE}`,
       rowMode: "array",
     });
+    const extensions = await client.query<{ extname: string }>(
+      EXTENSIONS_QUERY,
+    );
     return {
       serverMajor,
       migrations,
       accountColumns,
       accountRows: accounts.rows,
+      extensions: extensions.rows.map(({ extname }) => extname),
     };
   });
 }
@@ -517,6 +538,7 @@ async function copy(
     `--schema=${SCHEMA}`,
     "--no-owner",
     "--no-privileges",
+    ...sourceState.extensions.map((extension) => `--extension=${extension}`),
     ...TABLES_WITHOUT_DATA.map(
       (table) => `--exclude-table-data=${schemaTable(table)}`,
     ),
@@ -536,6 +558,7 @@ async function copy(
     if (!withPasswords) {
       psql.stdin.write(KEEP_TARGET_PASSWORDS_SQL);
     }
+    psql.stdin.write(REBUILD_SEARCH_SQL);
     psql.stdin.write(FALLBACK_PASSWORDS_SQL);
   }
   psql.stdin.end();

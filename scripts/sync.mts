@@ -630,7 +630,7 @@ function summarize(run: Run, prefix: string): void {
       ? ([
           "required",
           required.every((result) => result.fixable)
-            ? `Action required: run ${SYNC_COMMAND}`
+            ? `Action required: run \`${SYNC_COMMAND}\``
             : `Action required: see the ${ICONS.required} lines above`,
         ] as const)
       : optional

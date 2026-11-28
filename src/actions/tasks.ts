@@ -11,8 +11,12 @@ import {
   deleteTaskEffect,
   editSubtaskEffect,
   editTaskEffect,
+  getAllSubtasksEffect,
+  getAllTasksEffect,
   getSubtasksEffect,
   getTasksEffect,
+  restoreSubtaskEffect,
+  restoreTaskEffect,
 } from "@/effects/tasks";
 import {
   AddSubtaskFormSchema,
@@ -21,6 +25,8 @@ import {
   DeleteTaskFormSchema,
   EditSubtaskFormSchema,
   EditTaskFormSchema,
+  RestoreSubtaskFormSchema,
+  RestoreTaskFormSchema,
   type SubtaskFormErrors,
   type SubtaskFormState,
   type TaskFormErrors,
@@ -30,6 +36,12 @@ import {
 export const getTasks = cachedGetter(getTasksEffect, [Role.atelier]);
 
 export const getSubtasks = cachedGetter(getSubtasksEffect, [Role.atelier]);
+
+export const getAllTasks = cachedGetter(getAllTasksEffect, [Role.manager]);
+
+export const getAllSubtasks = cachedGetter(getAllSubtasksEffect, [
+  Role.manager,
+]);
 
 export async function addTask(
   formState: TaskFormState,
@@ -101,6 +113,32 @@ export async function deleteSubtask(
     typeof DeleteSubtaskFormSchema,
     SubtaskFormErrors
   >(formState, formData, DeleteSubtaskFormSchema, deleteSubtaskEffect, [
+    Role.manager,
+  ]);
+}
+
+export async function restoreTask(
+  formState: TaskFormState,
+  formData: FormData,
+): Promise<TaskFormState> {
+  return runEffectAsFormAction<
+    TaskFormState,
+    typeof RestoreTaskFormSchema,
+    TaskFormErrors
+  >(formState, formData, RestoreTaskFormSchema, restoreTaskEffect, [
+    Role.manager,
+  ]);
+}
+
+export async function restoreSubtask(
+  formState: SubtaskFormState,
+  formData: FormData,
+): Promise<SubtaskFormState> {
+  return runEffectAsFormAction<
+    SubtaskFormState,
+    typeof RestoreSubtaskFormSchema,
+    SubtaskFormErrors
+  >(formState, formData, RestoreSubtaskFormSchema, restoreSubtaskEffect, [
     Role.manager,
   ]);
 }

@@ -69,6 +69,7 @@ export const PAGES: PageConfig[] = [
     },
   },
   { path: "/projets", tool: "projets" },
+  { path: "/projets/nouveau", tool: "projets" },
   {
     path: "/projets/[id]",
     tool: "projets",
@@ -85,10 +86,14 @@ export const PAGES: PageConfig[] = [
   { path: "/punch/feuille-de-temps", tool: "punch" },
   { path: "/punch/guide-pointage", tool: "punch" },
   { path: "/punch/jobines", tool: "punch" },
+  { path: "/punch/jobines/nouvelle", tool: "punch" },
   { path: "/punch/taches", tool: "punch" },
+  { path: "/punch/taches/nouvelle", tool: "punch" },
+  { path: "/punch/taches/nouvelle-sous-tache", tool: "punch" },
   { path: "/punch/rapport", tool: "punch" },
   { path: "/punch/rapport/imprimable", tool: "punch" },
   { path: "/gestionnaire", tool: "gestionnaire" },
+  { path: "/gestionnaire/nouveau-compte", tool: "gestionnaire" },
   { path: "/gestionnaire/trello", tool: "gestionnaire" },
 ];
 

@@ -1,10 +1,12 @@
 import { describe, it, expect } from "vitest";
 
-import { Role } from "@/generated/prisma/enums";
+import { ProjectStage, Role } from "@/generated/prisma/enums";
 import {
   canAccessEmployee,
+  employeeAccessWhere,
   hasRole,
   parseRole,
+  projectAccessWhere,
   toAppSession,
 } from "@/lib/permissions";
 
@@ -127,5 +129,34 @@ describe("atelier role", () => {
 
     expect(canAccessEmployee(atelier, 1)).toBe(true);
     expect(canAccessEmployee(atelier, 42)).toBe(true);
+  });
+});
+
+describe("projectAccessWhere", () => {
+  it("allows every project, some stages or nothing", () => {
+    expect(projectAccessWhere({ isAll: true })).toEqual({});
+    expect(
+      projectAccessWhere({ isAll: false, stages: [ProjectStage.production] }),
+    ).toEqual({ stage: { in: [ProjectStage.production] } });
+    expect(projectAccessWhere(null)).toBeNull();
+  });
+});
+
+describe("employeeAccessWhere", () => {
+  it("allows every employee, oneself or nothing", () => {
+    expect(
+      employeeAccessWhere({ role: Role.manager, employeeId: null }),
+    ).toEqual({});
+    expect(
+      employeeAccessWhere({ role: Role.atelier, employeeId: null }),
+    ).toEqual({});
+    expect(employeeAccessWhere({ role: Role.employee, employeeId: 7 })).toEqual(
+      {
+        id: 7,
+      },
+    );
+    expect(
+      employeeAccessWhere({ role: Role.employee, employeeId: null }),
+    ).toBeNull();
   });
 });
